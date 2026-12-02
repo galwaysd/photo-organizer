@@ -1,68 +1,70 @@
-# 照片整理助手 | Photo Organizer
+# Photo Organizer
 
-免费的本地照片与视频整理工具，面向个人非商业使用。适合整理手机导出的相册、电脑中的照片文件夹、移动硬盘与历次备份。无需注册账号、购买或上传照片，所有功能免费开放。
+A free, local photo and video organizer for personal, noncommercial use. Designed for sorting exported phone albums, computer folders, external drives, and multiple backups. All features are available without an account, payment, or photo uploads.
 
-## 它能解决什么问题？
+## What problems does it solve?
 
-- 照片太多，逐张打开、关闭、删除很麻烦：使用左右键或点击快速决定保留或不要，支持撤销和继续整理。
-- 连拍、重复下载、微信转发和多次备份产生大量重复文件：按文件内容查找完全相同的文件，按画面相似度筛选照片与视频候选，分组对比后由你确认。
-- 手机、电脑和硬盘各存了一份相册，不知道哪些已经备份：选择一个或多个参照文件夹，只整理目标文件夹，参照文件夹保持只读。
-- iPhone Live Photo 和 RAW+JPG 由多个关联文件组成，容易误删其中一部分：支持组合识别和成组处理。
-- 担心误删原片或照片隐私泄露：本地处理，不上传照片；不在程序内永久删除文件，先移入「不要」文件夹，确认后再自行清理。
+- **Too many photos to sort manually:** Quickly decide what to keep or discard using the arrow keys or on-screen controls. Undo decisions and resume unfinished sorting sessions.
+- **Duplicate photos and videos taking up storage:** Find identical files and review groups of visually similar photos or videos, including burst shots, resized images, and compressed copies.
+- **Overlapping backups across devices:** Compare a folder against multiple reference folders to identify content that has already been backed up, without modifying the reference folders.
+- **Live Photos and RAW+JPG pairs getting separated:** Recognize related files and handle them together.
+- **Accidental deletion and privacy concerns:** Process everything locally. Rejected files are moved to a separate folder for review rather than permanently deleted by the application.
 
-> 首次公开候选版本，基于 v5.7 客户端。请先用复制的样本文件夹试玩，不要直接整理唯一一份原片。尚未完成 Windows/macOS 实机安装验收。
+> Initial public preview based on the v5.7 client. Test with copies of sample files before organizing your only copy of important photos. Installation on physical Windows and macOS devices has not yet been fully validated.
 
-## 产品功能
+## Features
 
-| 功能 | 用途 |
+| Feature | Description |
 | --- | --- |
-| 逐张筛选 | 左键（←）不要、右键（→）保留、Z 撤销；也可点击画面和按钮。支持 Live Photo（同名照片和视频）及 RAW+JPG 组合。 |
-| 完全相同文件查重 | 按文件内容比对，与文件名、所在子文件夹无关。 |
-| 相似照片查重 | 将连拍、缩小或压缩过的相似照片列为候选，逐组确认，可放大对比并参考分辨率。 |
-| 相似视频查重 | 筛选不同分辨率、转码压缩等可能相同的视频；不保证识别成功，暂不支持剪短或增添片头片尾的版本。 |
-| 跨文件夹查重 | 支持单文件夹及多个参照文件夹对比，参照文件不参与移动。 |
-| 安全整理 | “不要”的文件移入原目录下的「不要」文件夹，保留子目录结构；支持当前会话撤销，不在程序内永久删除。 |
-| 本地运行 | 无账号、无付费解锁、无照片上传。筛选进度及查重缓存存储在本地。 |
+| Quick photo and video sorting | Left arrow to discard, right arrow to keep, Z to undo. On-screen controls are also available. Supports Live Photo and RAW+JPG groups. |
+| Exact duplicate detection | Compare file contents regardless of filename or subfolder location. |
+| Similar photo detection | Group potentially similar burst shots, resized images, and compressed copies. Compare images at larger sizes and review their resolutions before confirming. |
+| Similar video detection | Find potentially matching videos across resolutions and compression formats. Detection is not guaranteed; trimmed videos and videos with added intros or outros are not currently supported. |
+| Cross-folder comparison | Search within a single folder or compare against multiple read-only reference folders. |
+| Safe file handling | Move rejected files to the `不要` (Discarded) folder inside the original directory, preserving subfolder structure. Undo is available during the current session. No permanent deletion within the app. |
+| Local processing | No account, paid feature unlocks, or photo uploads. Sorting progress and duplicate detection caches are stored locally. |
 
-## 使用授权
+## License
 
-本项目为**源码公开、非商业使用免费**的软件，不是允许商业使用的开放源代码许可证项目。
+This project is **source-available and free for noncommercial use**. It is not distributed under an open-source license that permits commercial use.
 
-允许个人非商业整理、学习、研究、测试，以及遵守授权条款的非商业复制、修改和分享。未经版权所有者事先书面许可，不得销售本软件或其修改版，不得用于收费服务、商业产品集成、企业营利性业务或其他直接、间接商业获利活动。
+Personal noncommercial use, study, research, testing, and noncommercial copying, modification, and redistribution are permitted subject to the license terms.
 
-详见 [非商业使用授权（LICENSE）](LICENSE)。商业使用需另行获得授权。第三方依赖各自的许可证不受本项目授权影响。
+Selling the software or modified versions, using it in paid services, integrating it into commercial products, using it for for-profit business operations, or otherwise deriving direct or indirect commercial gain requires prior written permission from the copyright holder.
 
-## 运行
+See the [Noncommercial Use License](LICENSE) for full terms. Third-party dependencies remain subject to their respective licenses.
 
-下载整个源码目录并解压。需要 Python 3.9 或更新版本，推荐 Python 3.11/3.12。首次运行需联网安装 Python 依赖；运行和处理照片不需要网络。
+## Getting started
 
-- Windows：双击 `启动-Windows.bat`。
-- macOS：在项目目录运行 `bash start_unix.sh`，或双击 `启动-macOS.command`（可能需手动授予脚本执行权限）。
-- Linux：运行 `bash 启动-Linux.sh`。
+Download and extract the source code. Python 3.9 or later is required; Python 3.11 or 3.12 is recommended. An internet connection is required for the initial installation of dependencies, but not for running the application or processing photos.
 
-也可手动启动（建议使用虚拟环境）：
+- **Windows:** Double-click `启动-Windows.bat`.
+- **macOS:** Run `bash start_unix.sh` in the project directory, or double-click `启动-macOS.command` (you may need to grant execution permission).
+- **Linux:** Run `bash 启动-Linux.sh`.
+
+Alternatively, start the application manually, preferably in a virtual environment:
 
 ```sh
 python -m pip install -r requirements.txt
 python app.py
 ```
 
-程序只监听本机 `127.0.0.1`，在默认浏览器打开。不要将本地服务暴露到公网或局域网。
+The application listens only on `127.0.0.1` and opens in your default browser. Do not expose the local service to the internet or your local network.
 
-## 注意事项
+## Important notes
 
-- 相似照片及视频识别为候选建议，并不代表内容完全相同；处理前请逐项确认。部分 HEVC 视频需要系统播放器。
-- HEIC、RAW、视频能力取决于可选依赖及系统支持。未安装对应组件时会提示预览受限。
-- 逐张筛选进度与查重缓存存储在本地所选目录。当前版本的撤销历史仅存在于运行会话中；关闭程序后，仍可在「不要」文件夹手动找回移走的文件。
-- 先确认保留内容并建立备份，再手动清理「不要」文件夹。
+- Similar photo and video matches are suggestions, not proof of identical content. Review each group before confirming. Some HEVC videos may require the system media player.
+- HEIC, RAW, and video support depend on optional dependencies and system capabilities. The application indicates when preview support is limited.
+- Sorting progress and duplicate detection caches are stored in the selected local directory. Undo history is available only during the current session. After closing the application, moved files can still be recovered manually from the `不要` folder.
+- Verify the files you intend to keep and make a backup before manually clearing the discarded files folder.
 
-## 验证
+## Testing
 
-使用临时生成的照片与视频，不使用真实私人照片：
+Tests use temporary, generated photos and videos rather than real private media:
 
 ```sh
 python -m pip install pytest
 python -m pytest -q
 ```
 
-项目不包含旧收费版后台、收款、激活服务或账户信息。
+This project does not include the former paid version's backend, payment processing, activation services, or account information.
