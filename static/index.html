@@ -4,8 +4,6 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>照片整理助手</title>
-<link rel="icon" type="image/svg+xml" href="/assets/jh-logo.svg?t=__TOKEN__">
-<link rel="apple-touch-icon" href="/assets/jh-logo.svg?t=__TOKEN__">
 <style>
 :root{--bg:#f5f5f7;--card:#fff;--text:#1d1d1f;--sub:#6e6e73;--line:rgba(0,0,0,.08);--blue:#0071e3;--red:#ff3b30;--green:#34c759;--side:rgba(246,246,248,.82);--fill:rgba(120,120,128,.16);--shadow:0 1px 2px rgba(0,0,0,.04),0 6px 20px rgba(0,0,0,.06)}
 @media(prefers-color-scheme:dark){:root{--bg:#000;--card:#1c1c1e;--text:#f5f5f7;--sub:#98989d;--line:rgba(255,255,255,.12);--blue:#0a84ff;--red:#ff453a;--green:#30d158;--side:rgba(28,28,30,.82);--shadow:0 1px 2px rgba(0,0,0,.4)}}
@@ -65,11 +63,7 @@ h3{font-size:19px;margin-bottom:8px}
 .zone.r:hover{background:linear-gradient(270deg,rgba(52,199,89,.3),transparent 70%)}
 .zone .zwrap{display:flex;flex-direction:column;align-items:center;gap:10px;opacity:0;transform:translateY(10px) scale(.92);transition:opacity .18s,transform .18s}
 .zone:hover .zwrap{opacity:1;transform:none}
-.zone .zwrap img{height:150px;width:auto;filter:drop-shadow(0 0 2px #fff) drop-shadow(0 0 1px #fff) drop-shadow(0 6px 14px rgba(0,0,0,.35))}
 .zone span{color:#fff;font-size:15px;font-weight:600;background:rgba(0,0,0,.45);backdrop-filter:blur(10px);padding:7px 16px;border-radius:980px}
-.brand-img{width:46px;height:auto;flex:none}
-.hero-img{width:min(320px,62vw);height:auto;margin-bottom:12px}.hero-img.sm{width:150px}
-@media(prefers-color-scheme:dark){.hero-img,.brand-img{filter:drop-shadow(0 0 1.5px rgba(255,255,255,.85)) drop-shadow(0 0 1px rgba(255,255,255,.85))}}
 .badge{position:absolute;left:14px;top:14px;z-index:4;background:rgba(0,0,0,.45);backdrop-filter:blur(10px);color:#fff;padding:3px 11px;border-radius:980px;font-size:12px;font-weight:700;letter-spacing:.04em}
 .fname{position:absolute;left:0;right:0;bottom:0;z-index:4;padding:26px 18px 12px;color:#fff;font-size:12px;background:linear-gradient(transparent,rgba(0,0,0,.55));pointer-events:none}
 .cmsg{position:absolute;inset:0;z-index:2;display:flex;align-items:center;justify-content:center;text-align:center;color:#ddd;padding:30px;pointer-events:none}
@@ -131,7 +125,7 @@ h3{font-size:19px;margin-bottom:8px}
 <body>
 <div id="app">
   <aside id="side">
-    <div class="brand"><img class="brand-img" src="/assets/jh-logo.svg?t=__TOKEN__" alt=""><span>照片整理助手</span></div>
+    <div class="brand"><span>照片整理助手</span></div>
     <button class="nav on" data-v="cull">▢ 逐张筛选</button>
     <button class="nav" data-v="dedupe">⧉ 整理重复</button>
     <div class="sidefoot"><p class="muted">免费版 · 全部功能开放</p><div id="caps"></div><div>所有“不要”的文件只会移入「不要」文件夹</div><button class="linkbtn" id="quit">退出程序</button></div>
@@ -149,8 +143,6 @@ const fmtSize=n=>{const u=['B','KB','MB','GB','TB'];let i=0;while(n>=1024&&i<4){
 const fmtDate=t=>t?new Date(t*1000).toLocaleDateString('zh-CN'):'';
 const fmtDur=t=>{t=Math.round(t);return Math.floor(t/60)+':'+String(t%60).padStart(2,'0')};
 const sleep=ms=>new Promise(r=>setTimeout(r,ms));
-const ASSET=n=>`/assets/${n}?t=${T}`;
-const mas=(n,c='')=>n==='jh-logo.svg'?`<img class="mascot ${c}" src="${ASSET(n)}" alt="JH Logo">`:'';
 const media=(job,gid,kind,s)=>`/g/${job}/${gid}/${kind}?t=${T}`+(s?`&s=${s}`:'');
 async function api(path,body){
   const r=await fetch(path,{method:body===undefined?'GET':'POST',headers:{'X-Token':T,'Content-Type':'application/json'},body:body===undefined?undefined:JSON.stringify(body)});
@@ -231,14 +223,14 @@ let view='cull';
 function go(v){view=v;$$('.nav').forEach(b=>b.classList.toggle('on',b.dataset.v===v));render()}
 function render(){(view==='cull'?renderCull:renderDedupe)()}
 $$('.nav').forEach(b=>b.onclick=()=>go(b.dataset.v));
-$('#quit').onclick=async()=>{if(await confirmBox('退出程序','将关闭整理助手。已完成的操作都已保存。','退出')){try{await api('/api/quit',{})}catch(e){}document.body.innerHTML='<div class="hero" style="height:100vh"><img class="mascot hero-img" src="'+ASSET('jh-logo.svg')+'"><h1>已退出</h1><p class="lead">现在可以关闭这个页面了。</p></div>'}};
+$('#quit').onclick=async()=>{if(await confirmBox('退出程序','将关闭整理助手。已完成的操作都已保存。','退出')){try{await api('/api/quit',{})}catch(e){}document.body.innerHTML='<div class="hero" style="height:100vh"><h1>已退出</h1><p class="lead">现在可以关闭这个页面了。</p></div>'}};
 window.addEventListener('pagehide',()=>{try{navigator.sendBeacon('/api/bye?t='+T)}catch(e){}});
 
 /* ---------- 逐张筛选 ---------- */
 const C={job:null,items:[],i:0,busy:false,hist:[],kept:0,rej:0,root:'',sound:false};
 function renderCull(){
   if(!C.job){
-    main.innerHTML=`<div class="hero">${mas('jh-logo.svg','hero-img')}<h1>逐张筛选</h1>
+    main.innerHTML=`<div class="hero"><h1>逐张筛选</h1>
       <p class="lead">点画面左边或按 ← 表示不要，点右边或按 → 表示保留。苹果 Live Photo 会合并成一条并自动播放。</p>
       <button class="btn primary lg" id="cpick">选择文件夹</button></div>`;
     $('#cpick').onclick=async()=>{const p=await pickFolder('选择要筛选的文件夹');if(p)startCull(p)};
@@ -248,7 +240,7 @@ function renderCull(){
     <span class="muted" id="prog"></span><button class="btn" id="cundo">↶ 撤销</button><button class="btn" id="crej">打开「不要」</button></div>
     <div class="stage"><img id="cimg" alt=""><video id="cvid" muted loop playsinline></video><div class="cmsg" id="cmsg"></div>
       <div class="badge" id="cbadge"></div><div class="fname" id="cfname"></div>
-      <div class="zone l" id="zl"><div class="zwrap">${mas('jh-logo.svg')}<span>✕ 不要</span></div></div><div class="zone r" id="zr"><div class="zwrap">${mas('jh-logo.svg')}<span>保留 ✓</span></div></div></div>
+      <div class="zone l" id="zl"><div class="zwrap"><span>✕ 不要</span></div></div><div class="zone r" id="zr"><div class="zwrap"><span>保留 ✓</span></div></div></div>
     <div class="actions"><div class="act"><button class="round no" id="bno">✕</button>不要（←）</div><div class="act"><button class="round yes" id="byes">✓</button>保留（→）</div></div></div>`;
   $('#zl').onclick=$('#bno').onclick=()=>decide('reject');
   $('#zr').onclick=$('#byes').onclick=()=>decide('keep');
@@ -257,7 +249,7 @@ function renderCull(){
   showItem();
 }
 async function startCull(folder){
-  main.innerHTML=`<div class="hero">${mas('jh-logo.svg','hero-img sm')}<h3>正在扫描文件夹…</h3><p class="muted">照片很多时需要几秒钟</p></div>`;
+  main.innerHTML=`<div class="hero"><h3>正在扫描文件夹…</h3><p class="muted">照片很多时需要几秒钟</p></div>`;
   try{
     const r=await api('/api/cull/open',{folder});
     if(!r.items.length){toast('这个文件夹里没有待筛选的照片或视频');renderCull();return}
@@ -298,7 +290,7 @@ async function undoCull(){
   C.busy=false;
 }
 function finishCull(){
-  main.innerHTML=`<div class="hero">${mas('jh-logo.svg','hero-img')}<h1>全部筛完了</h1>
+  main.innerHTML=`<div class="hero"><h1>全部筛完了</h1>
     <p class="lead">保留 ${C.kept} 项，移入「不要」${C.rej} 项。检查「不要」文件夹后，就可以直接删除它。</p>
     <div class="row"><button class="btn primary lg" id="f1">打开「不要」文件夹</button><button class="btn lg" id="f2">↶ 撤销上一步</button><button class="btn lg" id="f3">换一个文件夹</button></div></div>`;
   $('#f1').onclick=()=>api('/api/reveal',{job:C.job}).catch(e=>toast(e.message));
@@ -344,11 +336,11 @@ async function startFind(){
   }catch(e){toast(e.message);D.stage='form';render()}
 }
 function dRun(){
-  main.innerHTML=`<div class="hero">${mas('jh-logo.svg','hero-img sm')}<h3>正在查找…</h3><div style="width:min(440px,80vw)"><div class="bar"><i id="pbar"></i></div><p class="muted" id="ptext">正在准备…</p></div><button class="btn" id="pc">取消</button></div>`;
+  main.innerHTML=`<div class="hero"><h3>正在查找…</h3><div style="width:min(440px,80vw)"><div class="bar"><i id="pbar"></i></div><p class="muted" id="ptext">正在准备…</p></div><button class="btn" id="pc">取消</button></div>`;
   $('#pc').onclick=()=>api('/api/job/cancel',{job:D.job}).catch(()=>{});
 }
 function dEmpty(){
-  main.innerHTML=`<div class="hero">${mas('jh-logo.svg','hero-img')}<h1>没有发现${D.mode==='exact'?'完全相同的文件':D.mode==='video'?'相似的视频':'相似的照片'}</h1>
+  main.innerHTML=`<div class="hero"><h1>没有发现${D.mode==='exact'?'完全相同的文件':D.mode==='video'?'相似的视频':'相似的照片'}</h1>
     <p class="lead">${D.mode!=='exact'&&D.level<2?'可以试试更宽松的标准。':'这次查找没有需要处理的内容。'}</p><button class="btn primary lg" id="back">返回</button></div>`;
   $('#back').onclick=()=>{D.stage='form';render()};
 }
@@ -395,7 +387,7 @@ function dExact(){
 }
 function dDone(){
   const r=D.applied||{done:0,failed:0,skipped:0};
-  main.innerHTML=`<div class="hero">${mas('jh-logo.svg','hero-img')}<h1>已处理 ${r.done} 项</h1>
+  main.innerHTML=`<div class="hero"><h1>已处理 ${r.done} 项</h1>
     <p class="lead">已移入「不要」文件夹，可以撤销恢复。${r.skipped?`<br>有 ${r.skipped} 项因为安全检查（参照文件已不在 / 会删光整组）被跳过。`:''}${r.failed?`<br>有 ${r.failed} 项处理失败（可能被其他程序占用）。`:''}</p>
     <div class="row">${D.applyMode==='move'?'<button class="btn primary lg" id="d1">打开「不要」文件夹</button>':''}${r.token?'<button class="btn lg" id="d2">↶ 撤销本次处理</button>':''}<button class="btn lg" id="d3">返回</button></div></div>`;
   const d1=$('#d1');if(d1)d1.onclick=()=>api('/api/reveal',{job:D.job}).catch(e=>toast(e.message));
@@ -454,7 +446,7 @@ async function pUndo(){
   P.moved-=h.n;P.i=h.i;dPager();
 }
 function pagerDone(){
-  main.innerHTML=`<div class="hero">${mas('jh-logo.svg','hero-img')}<h1>整理完毕</h1><p class="lead">共移走 ${D.P.moved} 张照片到「不要」文件夹，请先核查保留文件及备份，再决定是否手动清理。</p>
+  main.innerHTML=`<div class="hero"><h1>整理完毕</h1><p class="lead">共移走 ${D.P.moved} 张照片到「不要」文件夹，请先核查保留文件及备份，再决定是否手动清理。</p>
     <div class="row"><button class="btn primary lg" id="d1">打开「不要」文件夹</button><button class="btn lg" id="d2">↶ 撤销上一组</button><button class="btn lg" id="d3">返回</button></div></div>`;
   $('#d1').onclick=()=>api('/api/reveal',{job:D.job}).catch(e=>toast(e.message));
   $('#d2').onclick=async()=>{await pUndo()};
