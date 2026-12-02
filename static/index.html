@@ -1,0 +1,491 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>照片整理助手</title>
+<link rel="icon" type="image/svg+xml" href="/assets/jh-logo.svg?t=__TOKEN__">
+<link rel="apple-touch-icon" href="/assets/jh-logo.svg?t=__TOKEN__">
+<style>
+:root{--bg:#f5f5f7;--card:#fff;--text:#1d1d1f;--sub:#6e6e73;--line:rgba(0,0,0,.08);--blue:#0071e3;--red:#ff3b30;--green:#34c759;--side:rgba(246,246,248,.82);--fill:rgba(120,120,128,.16);--shadow:0 1px 2px rgba(0,0,0,.04),0 6px 20px rgba(0,0,0,.06)}
+@media(prefers-color-scheme:dark){:root{--bg:#000;--card:#1c1c1e;--text:#f5f5f7;--sub:#98989d;--line:rgba(255,255,255,.12);--blue:#0a84ff;--red:#ff453a;--green:#30d158;--side:rgba(28,28,30,.82);--shadow:0 1px 2px rgba(0,0,0,.4)}}
+*{box-sizing:border-box;margin:0}
+html,body{height:100%}
+body{font:14px/1.45 -apple-system,BlinkMacSystemFont,"SF Pro Text","PingFang SC","Hiragino Sans GB","Microsoft YaHei UI","Noto Sans CJK SC",system-ui,sans-serif;background:var(--bg);color:var(--text);-webkit-font-smoothing:antialiased}
+button{font:inherit;color:inherit}
+#app{display:flex;height:100vh}
+#side{width:216px;flex:none;background:var(--side);backdrop-filter:saturate(180%) blur(24px);-webkit-backdrop-filter:saturate(180%) blur(24px);border-right:1px solid var(--line);padding:26px 12px 16px;display:flex;flex-direction:column;gap:3px}
+.brand{display:flex;align-items:center;gap:10px;font-size:17px;font-weight:700;padding:0 10px 16px;letter-spacing:-.01em}
+.nav{display:flex;align-items:center;gap:10px;padding:8px 10px;border-radius:8px;border:0;background:none;cursor:pointer;text-align:left;font-weight:500}
+.nav:hover{background:var(--fill)}
+.nav.on{background:rgba(0,113,227,.14);color:var(--blue)}
+.grow1{flex:1;min-width:0}
+.sidefoot{margin-top:auto;display:flex;flex-direction:column;gap:6px;font-size:12px;color:var(--sub);padding:0 10px}
+.linkbtn{border:0;background:none;color:var(--sub);cursor:pointer;text-align:left;padding:4px 0}
+.linkbtn:hover{color:var(--red)}
+main{flex:1;overflow:auto;position:relative;min-width:0}
+.page{max-width:880px;margin:0 auto;padding:44px 32px 40px}
+h1{font-size:32px;font-weight:700;letter-spacing:-.02em}
+h3{font-size:19px;margin-bottom:8px}
+.lead{color:var(--sub);margin:6px 0 26px;font-size:15px}
+.card{background:var(--card);border-radius:14px;box-shadow:var(--shadow);padding:18px 20px;margin-bottom:16px}
+.cardtitle{font-weight:600;margin-bottom:12px}
+.row{display:flex;align-items:center;gap:12px}
+.center{justify-content:center}
+.muted{color:var(--sub)}.sm{font-size:12px}
+.path{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.hint{margin-top:10px;font-size:13px}
+.btn{border:0;border-radius:980px;padding:8px 18px;background:var(--fill);cursor:pointer;font-weight:500;white-space:nowrap}
+.btn:hover{filter:brightness(.96)}.btn:active{transform:scale(.97)}
+.btn.primary{background:var(--blue);color:#fff}.btn.danger{background:var(--red);color:#fff}
+.btn.lg{padding:13px 30px;font-size:16px}
+.btn:disabled{opacity:.4;pointer-events:none}
+.seg{display:inline-flex;background:var(--fill);border-radius:9px;padding:2px}
+.seg button{border:0;background:none;padding:6px 16px;border-radius:7px;cursor:pointer}
+.seg button.on{background:var(--card);box-shadow:0 1px 3px rgba(0,0,0,.18);font-weight:600}
+.reflist{margin:14px 0 4px;display:flex;flex-direction:column;gap:8px}
+.refitem{display:flex;align-items:center;gap:10px;padding:8px 12px;background:var(--fill);border-radius:10px}
+.x{border:0;background:none;cursor:pointer;color:var(--sub);font-size:16px}.x:hover{color:var(--red)}
+.pill{display:inline-block;background:rgba(0,113,227,.14);color:var(--blue);border-radius:980px;padding:0 8px;font-size:11px;font-weight:600}
+.hero{height:100%;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:40px;gap:6px}
+.hero .lead{max-width:460px;margin:6px 0 20px}
+.icon{width:84px;height:84px;border-radius:20px;background:linear-gradient(135deg,#5ac8fa,#0a84ff);display:flex;align-items:center;justify-content:center;font-size:40px;color:#fff;box-shadow:0 8px 24px rgba(10,132,255,.35);margin-bottom:14px}
+.bar{height:6px;border-radius:3px;background:var(--fill);overflow:hidden;margin:18px 0 10px}
+.bar i{display:block;height:100%;width:0;background:var(--blue);transition:width .3s}
+/* 逐张筛选 */
+.cull{display:flex;flex-direction:column;height:100%}
+.topbar{display:flex;align-items:center;gap:12px;padding:14px 24px;border-bottom:1px solid var(--line)}
+.topbar b{font-size:15px}
+.stage{flex:1;position:relative;margin:16px 24px 8px;border-radius:18px;overflow:hidden;background:#000;box-shadow:var(--shadow);min-height:0}
+.stage img,.stage video{position:absolute;inset:0;width:100%;height:100%;object-fit:contain}
+.stage video{opacity:0}.stage video.on{opacity:1}
+.zone{position:absolute;top:0;bottom:0;width:50%;cursor:pointer;z-index:3;display:flex;align-items:center;transition:background .15s}
+.zone.l{left:0;padding-left:28px}.zone.r{right:0;padding-right:28px;justify-content:flex-end}
+.zone.l:hover{background:linear-gradient(90deg,rgba(255,59,48,.3),transparent 70%)}
+.zone.r:hover{background:linear-gradient(270deg,rgba(52,199,89,.3),transparent 70%)}
+.zone .zwrap{display:flex;flex-direction:column;align-items:center;gap:10px;opacity:0;transform:translateY(10px) scale(.92);transition:opacity .18s,transform .18s}
+.zone:hover .zwrap{opacity:1;transform:none}
+.zone .zwrap img{height:150px;width:auto;filter:drop-shadow(0 0 2px #fff) drop-shadow(0 0 1px #fff) drop-shadow(0 6px 14px rgba(0,0,0,.35))}
+.zone span{color:#fff;font-size:15px;font-weight:600;background:rgba(0,0,0,.45);backdrop-filter:blur(10px);padding:7px 16px;border-radius:980px}
+.brand-img{width:46px;height:auto;flex:none}
+.hero-img{width:min(320px,62vw);height:auto;margin-bottom:12px}.hero-img.sm{width:150px}
+@media(prefers-color-scheme:dark){.hero-img,.brand-img{filter:drop-shadow(0 0 1.5px rgba(255,255,255,.85)) drop-shadow(0 0 1px rgba(255,255,255,.85))}}
+.badge{position:absolute;left:14px;top:14px;z-index:4;background:rgba(0,0,0,.45);backdrop-filter:blur(10px);color:#fff;padding:3px 11px;border-radius:980px;font-size:12px;font-weight:700;letter-spacing:.04em}
+.fname{position:absolute;left:0;right:0;bottom:0;z-index:4;padding:26px 18px 12px;color:#fff;font-size:12px;background:linear-gradient(transparent,rgba(0,0,0,.55));pointer-events:none}
+.cmsg{position:absolute;inset:0;z-index:2;display:flex;align-items:center;justify-content:center;text-align:center;color:#ddd;padding:30px;pointer-events:none}
+.actions{display:flex;justify-content:center;gap:56px;padding:8px 0 20px}
+.act{display:flex;flex-direction:column;align-items:center;gap:6px;color:var(--sub);font-size:12px}
+.round{width:70px;height:70px;border-radius:50%;border:0;background:var(--card);box-shadow:var(--shadow);font-size:30px;cursor:pointer;transition:transform .12s}
+.round:hover{transform:scale(1.06)}.round:active{transform:scale(.92)}
+.round.no{color:var(--red)}.round.yes{color:var(--green)}
+/* 查重 */
+.grow{display:flex;align-items:center;gap:12px;padding:10px 0;border-top:1px solid var(--line)}
+.thumb{width:56px;height:56px;border-radius:8px;object-fit:cover;background:#111;flex:none}
+.info{flex:1;min-width:0}
+.swrap{position:relative;display:flex;align-items:center;gap:8px;cursor:pointer;flex:none}
+.swrap input{position:absolute;opacity:0;width:0;height:0}
+.sw{width:44px;height:26px;border-radius:26px;background:var(--fill);position:relative;transition:.2s}
+.sw::after{content:"";position:absolute;left:2px;top:2px;width:22px;height:22px;border-radius:50%;background:#fff;box-shadow:0 2px 4px rgba(0,0,0,.3);transition:.2s}
+.swrap input:checked+.sw{background:var(--red)}
+.swrap input:checked+.sw::after{transform:translateX(18px)}
+.lt{width:34px;font-size:13px;color:var(--sub)}.lt::before{content:"保留"}
+.swrap input:checked~.lt{color:var(--red);font-weight:600}.swrap input:checked~.lt::before{content:"移走"}
+.dock{position:sticky;bottom:0;margin:20px -32px -40px;padding:14px 32px;background:var(--side);backdrop-filter:saturate(180%) blur(24px);-webkit-backdrop-filter:saturate(180%) blur(24px);border-top:1px solid var(--line);display:flex;align-items:center;gap:14px;flex-wrap:wrap}
+.pager{display:flex;flex-direction:column;min-height:100%}
+.pager .page{flex:1;width:100%;max-width:1200px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:14px}
+.tile{border-radius:14px;overflow:hidden;background:var(--card);box-shadow:var(--shadow);outline:3px solid transparent;outline-offset:-3px;cursor:pointer;transition:outline-color .12s}
+.tile .ph{aspect-ratio:4/3;background:#000;position:relative}
+.tile img{width:100%;height:100%;object-fit:contain;display:block;transition:opacity .15s}
+.tile .tag{position:absolute;left:8px;top:8px;background:rgba(0,0,0,.5);color:#fff;border-radius:980px;padding:1px 9px;font-size:11px;font-weight:700}
+.tile .cap{padding:10px 12px;font-size:12px;color:var(--sub);word-break:break-all}
+.tile .st{display:block;font-size:13px;font-weight:700;margin-bottom:2px}
+.tile.keep{outline-color:var(--green)}.tile.keep .st{color:var(--green)}
+.tile.drop{outline-color:var(--red)}.tile.drop .st{color:var(--red)}.tile.drop img{opacity:.4}
+.tile.ref{outline-color:var(--blue);cursor:default}.tile.ref .st{color:var(--blue)}
+.chk{display:flex;align-items:center;gap:6px;color:var(--sub);font-size:13px}
+/* 弹层 */
+.overlay{position:fixed;inset:0;background:rgba(0,0,0,.35);backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px);display:flex;align-items:center;justify-content:center;z-index:50}
+.sheet{width:min(620px,92vw);max-height:80vh;background:var(--card);border-radius:18px;box-shadow:0 20px 60px rgba(0,0,0,.3);display:flex;flex-direction:column;overflow:hidden}
+.sheet.small{width:min(420px,92vw)}
+.sh-head,.sh-foot{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:14px 20px}
+.sh-foot{border-top:1px solid var(--line)}
+.sh-body{padding:22px 24px 8px}
+.sh-path{padding:0 20px 8px}
+.sh-path input{width:100%;border:0;background:var(--fill);border-radius:10px;padding:9px 12px;font:inherit;color:var(--text);outline:none}
+.chips{display:flex;gap:6px;flex-wrap:wrap;padding:4px 20px 10px}
+.chip{border:0;background:var(--fill);border-radius:980px;padding:3px 12px;font-size:12px;cursor:pointer}
+.sh-list{overflow:auto;flex:1;min-height:200px}
+.li{display:flex;gap:10px;align-items:center;padding:9px 20px;border-top:1px solid var(--line);cursor:pointer}
+.li:hover{background:var(--fill)}
+.li input{width:17px;height:17px;flex:none;accent-color:var(--blue)}
+.selbar{display:flex;gap:6px;flex-wrap:wrap;padding:0 20px 8px;min-height:30px;align-items:center}
+.selchip{display:inline-flex;align-items:center;gap:2px;background:rgba(0,113,227,.14);color:var(--blue);border-radius:980px;padding:2px 6px 2px 12px;font-size:12px;max-width:100%}
+.lb{position:fixed;inset:0;background:rgba(0,0,0,.92);z-index:60;display:flex;align-items:center;justify-content:center;cursor:zoom-out}
+.lb img{max-width:96vw;max-height:96vh;border-radius:6px}
+#toast{position:fixed;left:50%;bottom:34px;transform:translateX(-50%) translateY(20px);background:rgba(30,30,32,.92);color:#fff;padding:10px 20px;border-radius:980px;opacity:0;transition:.25s;z-index:99;pointer-events:none;max-width:80vw}
+#toast.on{opacity:1;transform:translateX(-50%)}
+@media(max-width:720px){#side{display:none}}
+</style>
+</head>
+<body>
+<div id="app">
+  <aside id="side">
+    <div class="brand"><img class="brand-img" src="/assets/jh-logo.svg?t=__TOKEN__" alt=""><span>照片整理助手</span></div>
+    <button class="nav on" data-v="cull">▢ 逐张筛选</button>
+    <button class="nav" data-v="dedupe">⧉ 整理重复</button>
+    <div class="sidefoot"><p class="muted">免费版 · 全部功能开放</p><div id="caps"></div><div>所有“不要”的文件只会移入「不要」文件夹</div><button class="linkbtn" id="quit">退出程序</button></div>
+  </aside>
+  <main id="main"></main>
+</div>
+<div id="toast"></div>
+<script>
+const T="__TOKEN__";
+const $=(s,r=document)=>r.querySelector(s),$$=(s,r=document)=>[...r.querySelectorAll(s)];
+const main=$('#main');
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const el=h=>{const t=document.createElement('template');t.innerHTML=h.trim();return t.content.firstElementChild};
+const fmtSize=n=>{const u=['B','KB','MB','GB','TB'];let i=0;while(n>=1024&&i<4){n/=1024;i++}return (i?n.toFixed(1):n)+' '+u[i]};
+const fmtDate=t=>t?new Date(t*1000).toLocaleDateString('zh-CN'):'';
+const fmtDur=t=>{t=Math.round(t);return Math.floor(t/60)+':'+String(t%60).padStart(2,'0')};
+const sleep=ms=>new Promise(r=>setTimeout(r,ms));
+const ASSET=n=>`/assets/${n}?t=${T}`;
+const mas=(n,c='')=>n==='jh-logo.svg'?`<img class="mascot ${c}" src="${ASSET(n)}" alt="JH Logo">`:'';
+const media=(job,gid,kind,s)=>`/g/${job}/${gid}/${kind}?t=${T}`+(s?`&s=${s}`:'');
+async function api(path,body){
+  const r=await fetch(path,{method:body===undefined?'GET':'POST',headers:{'X-Token':T,'Content-Type':'application/json'},body:body===undefined?undefined:JSON.stringify(body)});
+  const j=await r.json().catch(()=>({error:'服务无响应'}));
+  if(!r.ok||j.error)throw new Error(j.error||r.statusText);
+  return j;
+}
+let toastT;
+function toast(msg){const t=$('#toast');t.textContent=msg;t.classList.add('on');clearTimeout(toastT);toastT=setTimeout(()=>t.classList.remove('on'),3000)}
+const modalOpen=()=>document.querySelector('.overlay,.lb');
+const baseName=p=>p.split(/[\\/]/).filter(Boolean).pop()||p;
+
+/* ---------- 弹窗：选择文件夹 / 确认 ---------- */
+function pickFolder(title,multi=false){
+  return new Promise(resolve=>{
+    const ov=el(`<div class="overlay"><div class="sheet"><div class="sh-head"><b>${esc(title)}</b><button class="btn" data-x>取消</button></div>
+      <div class="sh-path"><input id="pp" spellcheck="false" placeholder="输入或粘贴文件夹路径，回车跳转"></div>
+      <div class="chips" id="chips"></div>${multi?'<div class="selbar" id="selbar"></div>':''}
+      <div class="sh-list" id="pl"></div>
+      <div class="sh-foot"><span class="muted sm" id="pinfo"></span><span class="row">${multi?'<button class="btn" id="pall">全选当前列表</button><button class="btn" id="padd">＋ 加入当前文件夹</button>':''}<button class="btn primary" id="pok"></button></span></div></div></div>`);
+    document.body.appendChild(ov);
+    let cur='',items=[];const sel=[];
+    const close=v=>{ov.remove();resolve(v)};
+    const syncBoxes=()=>$$('.li input',ov).forEach(c=>{c.checked=sel.includes(items[+c.closest('.li').dataset.i].path)});
+    function paintSel(){
+      const ok=$('#pok',ov);
+      if(!multi){ok.textContent='选择此文件夹';return}
+      ok.textContent=sel.length?`添加 ${sel.length} 个文件夹`:'添加';ok.disabled=!sel.length;
+      $('#selbar',ov).innerHTML=sel.length?sel.map((p,i)=>`<span class="selchip">${esc(baseName(p))}<button class="x" data-d="${i}">✕</button></span>`).join(''):'<span class="muted sm">勾选文件夹前面的方框可一次选多个，换到别的目录继续勾选也会累积</span>';
+      $$('[data-d]',ov).forEach(b=>b.onclick=()=>{sel.splice(+b.dataset.d,1);paintSel()});
+      syncBoxes();
+    }
+    const add=p=>{if(!sel.includes(p))sel.push(p)};
+    async function nav(p){
+      try{
+        const d=await api('/api/ls?path='+encodeURIComponent(p));
+        cur=d.path;$('#pp',ov).value=d.path;
+        $('#pinfo',ov).textContent=d.error?d.error:`此处直接包含 ${d.media} 个照片/视频文件`;
+        $('#chips',ov).innerHTML=d.roots.map((r,i)=>`<button class="chip" data-r="${i}">${esc(r.name)}</button>`).join('');
+        $$('.chip',ov).forEach(b=>b.onclick=()=>nav(d.roots[+b.dataset.r].path));
+        items=(d.parent?[{name:'‹ 上一级',path:d.parent,up:true}]:[]).concat(d.dirs);
+        $('#pl',ov).innerHTML=items.map((x,i)=>`<div class="li" data-i="${i}">${multi&&!x.up?'<input type="checkbox">':''}<span>${x.up?'↰':'📁'}</span><span class="path">${esc(x.name)}</span></div>`).join('')||'<div class="li muted">（没有子文件夹）</div>';
+        $$('.li[data-i]',ov).forEach(li=>li.onclick=e=>{
+          const x=items[+li.dataset.i];
+          if(e.target.type==='checkbox'){e.target.checked?add(x.path):sel.splice(sel.indexOf(x.path),1);paintSel()}
+          else nav(x.path);
+        });
+        paintSel();
+      }catch(e){toast(e.message)}
+    }
+    $('#pp',ov).onkeydown=e=>{if(e.key==='Enter')nav(e.target.value)};
+    $('[data-x]',ov).onclick=()=>close(multi?[]:null);
+    $('#pok',ov).onclick=()=>close(multi?sel.slice():(cur||null));
+    if(multi){
+      $('#pall',ov).onclick=()=>{items.filter(x=>!x.up).forEach(x=>add(x.path));paintSel()};
+      $('#padd',ov).onclick=()=>{if(cur){add(cur);paintSel()}};
+    }
+    ov.onclick=e=>{if(e.target===ov)close(multi?[]:null)};
+    nav('');
+  });
+}
+function confirmBox(title,msg,ok='确认',danger=false){
+  return new Promise(res=>{
+    const ov=el(`<div class="overlay"><div class="sheet small"><div class="sh-body"><h3>${esc(title)}</h3><p class="muted">${msg}</p></div>
+      <div class="sh-foot"><button class="btn" data-n>取消</button><button class="btn ${danger?'danger':'primary'}" data-y>${esc(ok)}</button></div></div></div>`);
+    document.body.appendChild(ov);
+    const done=v=>{ov.remove();res(v)};
+    $('[data-n]',ov).onclick=()=>done(false);$('[data-y]',ov).onclick=()=>done(true);
+  });
+}
+function lightbox(job,gid){
+  const lb=el(`<div class="lb"><img src="${media(job,gid,'full')}"></div>`);
+  lb.onclick=()=>lb.remove();document.body.appendChild(lb);
+}
+
+/* ---------- 导航 ---------- */
+let view='cull';
+function go(v){view=v;$$('.nav').forEach(b=>b.classList.toggle('on',b.dataset.v===v));render()}
+function render(){(view==='cull'?renderCull:renderDedupe)()}
+$$('.nav').forEach(b=>b.onclick=()=>go(b.dataset.v));
+$('#quit').onclick=async()=>{if(await confirmBox('退出程序','将关闭整理助手。已完成的操作都已保存。','退出')){try{await api('/api/quit',{})}catch(e){}document.body.innerHTML='<div class="hero" style="height:100vh"><img class="mascot hero-img" src="'+ASSET('jh-logo.svg')+'"><h1>已退出</h1><p class="lead">现在可以关闭这个页面了。</p></div>'}};
+window.addEventListener('pagehide',()=>{try{navigator.sendBeacon('/api/bye?t='+T)}catch(e){}});
+
+/* ---------- 逐张筛选 ---------- */
+const C={job:null,items:[],i:0,busy:false,hist:[],kept:0,rej:0,root:'',sound:false};
+function renderCull(){
+  if(!C.job){
+    main.innerHTML=`<div class="hero">${mas('jh-logo.svg','hero-img')}<h1>逐张筛选</h1>
+      <p class="lead">点画面左边或按 ← 表示不要，点右边或按 → 表示保留。苹果 Live Photo 会合并成一条并自动播放。</p>
+      <button class="btn primary lg" id="cpick">选择文件夹</button></div>`;
+    $('#cpick').onclick=async()=>{const p=await pickFolder('选择要筛选的文件夹');if(p)startCull(p)};
+    return;
+  }
+  main.innerHTML=`<div class="cull"><div class="topbar"><b id="cname"></b><span class="muted sm" id="cstat"></span><span class="grow1"></span>
+    <span class="muted" id="prog"></span><button class="btn" id="cundo">↶ 撤销</button><button class="btn" id="crej">打开「不要」</button></div>
+    <div class="stage"><img id="cimg" alt=""><video id="cvid" muted loop playsinline></video><div class="cmsg" id="cmsg"></div>
+      <div class="badge" id="cbadge"></div><div class="fname" id="cfname"></div>
+      <div class="zone l" id="zl"><div class="zwrap">${mas('jh-logo.svg')}<span>✕ 不要</span></div></div><div class="zone r" id="zr"><div class="zwrap">${mas('jh-logo.svg')}<span>保留 ✓</span></div></div></div>
+    <div class="actions"><div class="act"><button class="round no" id="bno">✕</button>不要（←）</div><div class="act"><button class="round yes" id="byes">✓</button>保留（→）</div></div></div>`;
+  $('#zl').onclick=$('#bno').onclick=()=>decide('reject');
+  $('#zr').onclick=$('#byes').onclick=()=>decide('keep');
+  $('#cundo').onclick=undoCull;
+  $('#crej').onclick=()=>api('/api/reveal',{job:C.job}).catch(e=>toast(e.message));
+  showItem();
+}
+async function startCull(folder){
+  main.innerHTML=`<div class="hero">${mas('jh-logo.svg','hero-img sm')}<h3>正在扫描文件夹…</h3><p class="muted">照片很多时需要几秒钟</p></div>`;
+  try{
+    const r=await api('/api/cull/open',{folder});
+    if(!r.items.length){toast('这个文件夹里没有待筛选的照片或视频');renderCull();return}
+    Object.assign(C,{job:r.job,items:r.items,i:0,kept:r.kept,rej:0,hist:[],root:r.root,busy:false});
+    renderCull();
+  }catch(e){toast(e.message);renderCull()}
+}
+function showItem(){
+  const it=C.items[C.i];
+  if(!it)return finishCull();
+  $('#cname').textContent=baseName(C.root);
+  $('#cstat').textContent=`已保留 ${C.kept} · 已移走 ${C.rej}`;
+  $('#prog').textContent=`${C.i+1} / ${C.items.length}`;
+  $('#cimg').src=media(C.job,it.gid,'full');
+  const b=$('#cbadge');b.textContent=it.label;b.style.display=/^(LIVE|视频|RAW)/.test(it.label)?'':'none';
+  $('#cfname').textContent=it.name;
+  const vid=$('#cvid'),msg=$('#cmsg');msg.textContent='';
+  vid.classList.remove('on');vid.pause();vid.removeAttribute('src');vid.load();
+  if(it.video){
+    vid.muted=!C.sound;
+    vid.onplaying=()=>{if(C.items[C.i]===it)vid.classList.add('on')};
+    vid.onerror=()=>{if(C.items[C.i]===it&&vid.getAttribute('src')){vid.classList.remove('on');if(!it.still)msg.innerHTML='浏览器无法播放这个视频（编码不支持）<br>按 O 用系统播放器打开'}};
+    vid.src=media(C.job,it.gid,'video');vid.play().catch(()=>{});
+  }
+  for(let k=1;k<=3;k++){const n=C.items[C.i+k];if(n)new Image().src=media(C.job,n.gid,'full')}
+}
+async function decide(action){
+  const it=C.items[C.i];if(C.busy||!C.job||!it)return;
+  C.busy=true;
+  try{const r=await api('/api/cull/decide',{job:C.job,gid:it.gid,action});C.kept=r.kept;C.rej=r.rejected;C.hist.push(it.gid);C.i++;showItem()}
+  catch(e){toast(e.message)}
+  C.busy=false;
+}
+async function undoCull(){
+  if(C.busy||!C.hist.length)return;C.busy=true;
+  try{const r=await api('/api/cull/undo',{job:C.job});C.hist.pop();C.kept=r.kept;C.rej=r.rejected;C.i=C.items.findIndex(x=>x.gid===r.gid);if($('#cimg'))showItem();else renderCull()}
+  catch(e){toast(e.message)}
+  C.busy=false;
+}
+function finishCull(){
+  main.innerHTML=`<div class="hero">${mas('jh-logo.svg','hero-img')}<h1>全部筛完了</h1>
+    <p class="lead">保留 ${C.kept} 项，移入「不要」${C.rej} 项。检查「不要」文件夹后，就可以直接删除它。</p>
+    <div class="row"><button class="btn primary lg" id="f1">打开「不要」文件夹</button><button class="btn lg" id="f2">↶ 撤销上一步</button><button class="btn lg" id="f3">换一个文件夹</button></div></div>`;
+  $('#f1').onclick=()=>api('/api/reveal',{job:C.job}).catch(e=>toast(e.message));
+  $('#f2').onclick=async()=>{await undoCull();renderCull()};
+  $('#f3').onclick=()=>{C.job=null;renderCull()};
+}
+
+/* ---------- 整理重复 ---------- */
+const D={a:'',scope:'within',refs:[],mode:'exact',level:1,stage:'form',job:null,res:null,sel:new Set(),map:{},shown:150,P:null,applied:null,applyMode:'move'};
+function renderDedupe(){({form:dForm,run:dRun,exact:dExact,pager:dPager,empty:dEmpty,done:dDone})[D.stage]()}
+const seg=(key,opts,cur)=>`<div class="seg" data-k="${key}">${opts.map(([v,t])=>`<button data-v="${v}" class="${String(v)===String(cur)?'on':''}">${t}</button>`).join('')}</div>`;
+function dForm(){
+  const ready=D.a&&(D.scope==='within'||D.refs.length>0);
+  main.innerHTML=`<div class="page"><h1>整理重复</h1><p class="lead">找出重复或相似的照片和视频，由你确认后移入「不要」文件夹。</p>
+   <div class="card"><div class="cardtitle">要整理的文件夹</div><div class="row"><div class="path grow1">${D.a?esc(D.a):'<span class="muted">尚未选择</span>'}</div><button class="btn" id="pa">选择…</button></div></div>
+   <div class="card"><div class="cardtitle">对比范围</div>${seg('scope',[['within','只在这个文件夹内'],['cross','和其他文件夹对比']],D.scope)}
+    ${D.scope==='cross'?`<div class="reflist">${D.refs.map((r,i)=>`<div class="refitem"><span class="pill">参照</span><span class="path grow1">${esc(r)}</span><button class="x" data-rm="${i}">✕</button></div>`).join('')}</div>
+      <button class="btn" id="pr" style="margin-top:8px">＋ 添加参照文件夹…</button>
+      <p class="muted hint">可以一次勾选多个参照文件夹。找出上面那个文件夹里，在这些参照文件夹中已经有的内容。参照文件夹只读取，绝不会被改动，也不会往里面写任何文件。</p>`:'<p class="muted hint">在这个文件夹（含子文件夹）里互相比对。</p>'}</div>
+   <div class="card"><div class="cardtitle">查找方式</div>${seg('mode',[['exact','完全相同文件'],['similar','相似照片'],['video','相似视频']],D.mode)}
+    <p class="muted hint">${D.mode==='exact'?'按文件内容比对，100% 准确，与文件名、所在子文件夹无关。':D.mode==='similar'?'找出看起来很像的照片（连拍、缩小或压缩过的同一张）。结果只是建议，由你逐组确认。':'找出内容相同的视频：原片、转码压缩版（如微信转发）、不同分辨率、加了黑边或水印的版本。第一次扫描要读取每个视频的几个画面，视频多时会慢一些，结果会缓存。被剪短、加了片头片尾的版本暂不支持。'}</p>
+    ${D.mode!=='exact'?`<div style="margin-top:12px">${seg('level',[[0,'严格'],[1,'标准'],[2,'宽松']],D.level)}</div>`:''}</div>
+   <button class="btn primary lg" id="go" ${ready?'':'disabled'}>开始查找</button></div>`;
+  $$('.seg button').forEach(b=>b.onclick=()=>{const k=b.parentNode.dataset.k;D[k]=k==='level'?+b.dataset.v:b.dataset.v;dForm()});
+  $('#pa').onclick=async()=>{const p=await pickFolder('选择要整理的文件夹');if(p){D.a=p;dForm()}};
+  const pr=$('#pr');if(pr)pr.onclick=async()=>{const ps=await pickFolder('选择参照文件夹（可多选，不会被改动）',true);let n=0;(ps||[]).forEach(p=>{if(p!==D.a&&!D.refs.includes(p)){D.refs.push(p);n++}});if(n)dForm()};
+  $$('[data-rm]').forEach(b=>b.onclick=()=>{D.refs.splice(+b.dataset.rm,1);dForm()});
+  $('#go').onclick=startFind;
+}
+async function startFind(){
+  D.stage='run';D.sel=new Set();D.selInit=false;D.P=null;D.shown=150;D.applied=null;D.applyMode='move';dRun();
+  try{
+    const r=await api('/api/find',{a:D.a,scope:D.scope,refs:D.scope==='cross'?D.refs:[],mode:D.mode,level:D.level});
+    D.job=r.job;
+    while(D.stage==='run'){
+      const s=await api('/api/job?id='+D.job);
+      const bar=$('#pbar'),tx=$('#ptext');if(bar)bar.style.width=(100*s.done/s.total)+'%';if(tx)tx.textContent=s.text||'正在准备…';
+      if(s.state==='done'){D.res=await api('/api/result?id='+D.job);D.stage=!D.res.clusters.length?'empty':D.mode==='exact'?'exact':'pager';render();return}
+      if(s.state==='error'){toast(s.error||'出错了');D.stage='form';render();return}
+      if(s.state==='cancelled'){D.stage='form';render();return}
+      await sleep(350);
+    }
+  }catch(e){toast(e.message);D.stage='form';render()}
+}
+function dRun(){
+  main.innerHTML=`<div class="hero">${mas('jh-logo.svg','hero-img sm')}<h3>正在查找…</h3><div style="width:min(440px,80vw)"><div class="bar"><i id="pbar"></i></div><p class="muted" id="ptext">正在准备…</p></div><button class="btn" id="pc">取消</button></div>`;
+  $('#pc').onclick=()=>api('/api/job/cancel',{job:D.job}).catch(()=>{});
+}
+function dEmpty(){
+  main.innerHTML=`<div class="hero">${mas('jh-logo.svg','hero-img')}<h1>没有发现${D.mode==='exact'?'完全相同的文件':D.mode==='video'?'相似的视频':'相似的照片'}</h1>
+    <p class="lead">${D.mode!=='exact'&&D.level<2?'可以试试更宽松的标准。':'这次查找没有需要处理的内容。'}</p><button class="btn primary lg" id="back">返回</button></div>`;
+  $('#back').onclick=()=>{D.stage='form';render()};
+}
+/* 完全相同：清单 */
+function dExact(){
+  const cl=D.res.clusters;D.map={};cl.forEach(c=>c.a.concat(c.ref).forEach(m=>D.map[m.gid]=m));
+  if(!D.selInit){D.sel=new Set();cl.forEach(c=>c.a.forEach(m=>m.rec&&D.sel.add(m.gid)));D.selInit=true}
+  const cross=D.res.scope==='cross';
+  main.innerHTML=`<div class="page"><h1>完全相同的文件</h1><p class="lead" id="sum"></p><div id="list"></div>
+    <div class="row center"><button class="btn" id="more" style="margin:6px 0 10px"></button></div>
+    <div class="dock"><span class="grow1 muted" id="dsum"></span>
+      <div class="muted">安全模式：只移入「不要」文件夹，支持撤销，不允许永久删除</div>
+      <button class="btn primary lg" id="dok">确认处理</button></div></div>`;
+  const row=(m,ref,ci)=>`<div class="grow"><img class="thumb" loading="lazy" src="${media(D.job,m.gid,'thumb',120)}"><div class="info"><div class="path">${ref?'<span class="pill">参照</span> ':''}${esc(ref?m.folder+' / '+m.rel:m.rel)}</div>
+    <div class="muted sm">${esc(m.label)}${m.n>1?` · ${m.n} 个文件`:''} · ${fmtSize(m.size)} · ${fmtDate(m.mtime)}</div></div>
+    ${ref?'<span class="muted sm">🔒 不动</span>':`<label class="swrap"><input type="checkbox" data-g="${m.gid}" data-c="${ci}" ${D.sel.has(m.gid)?'checked':''}><span class="sw"></span><span class="lt"></span></label>`}</div>`;
+  const draw=()=>{
+    $('#list').innerHTML=cl.slice(0,D.shown).map((c,i)=>`<div class="card"><div class="cardtitle">第 ${i+1} 组 · ${c.ref.length?`参照文件夹里有 ${c.ref.length} 份，这里有 ${c.a.length} 份`:`${c.a.length} 份完全相同`}</div>${c.ref.map(m=>row(m,true,i)).join('')}${c.a.map(m=>row(m,false,i)).join('')}</div>`).join('');
+    const more=$('#more');more.style.display=cl.length>D.shown?'':'none';more.textContent=`显示更多（还有 ${cl.length-D.shown} 组）`;
+  };
+  const upd=()=>{
+    let size=0;D.sel.forEach(g=>size+=D.map[g].size);
+    $('#sum').textContent=`共 ${cl.length} 组${cross?'，这里的文件在参照文件夹中已经有了':''}。默认${cross?'全部处理':'每组留下 1 份'}，点开关可以改。确认之前不会动任何文件。`;
+    $('#dsum').textContent=`将处理 ${D.sel.size} 项 · 约 ${fmtSize(size)}`;
+    $('#dok').disabled=!D.sel.size;
+  };
+  draw();upd();
+  $('#more').onclick=()=>{D.shown+=150;draw()};
+  $('#list').onchange=e=>{
+    const t=e.target;if(!t.dataset.g)return;const g=+t.dataset.g,c=cl[+t.dataset.c];
+    if(t.checked){
+      if(!c.ref.length&&c.a.every(m=>m.gid===g||D.sel.has(m.gid))){t.checked=false;toast('每组至少要保留一份');return}
+      D.sel.add(g);
+    }else D.sel.delete(g);
+    upd();
+  };
+
+  $('#dok').onclick=async()=>{
+    const ids=[...D.sel];let size=0;ids.forEach(g=>size+=D.map[g].size);
+    const ok=await confirmBox('确认处理',`将把 ${ids.length} 项文件（约 ${fmtSize(size)}）移入「不要」文件夹，支持撤销。`,'移入「不要」',false);
+    if(!ok)return;
+    try{D.applied=await api('/api/apply',{job:D.job,ids,mode:D.applyMode});D.stage='done';render()}catch(e){toast(e.message)}
+  };
+}
+function dDone(){
+  const r=D.applied||{done:0,failed:0,skipped:0};
+  main.innerHTML=`<div class="hero">${mas('jh-logo.svg','hero-img')}<h1>已处理 ${r.done} 项</h1>
+    <p class="lead">已移入「不要」文件夹，可以撤销恢复。${r.skipped?`<br>有 ${r.skipped} 项因为安全检查（参照文件已不在 / 会删光整组）被跳过。`:''}${r.failed?`<br>有 ${r.failed} 项处理失败（可能被其他程序占用）。`:''}</p>
+    <div class="row">${D.applyMode==='move'?'<button class="btn primary lg" id="d1">打开「不要」文件夹</button>':''}${r.token?'<button class="btn lg" id="d2">↶ 撤销本次处理</button>':''}<button class="btn lg" id="d3">返回</button></div></div>`;
+  const d1=$('#d1');if(d1)d1.onclick=()=>api('/api/reveal',{job:D.job}).catch(e=>toast(e.message));
+  const d2=$('#d2');if(d2)d2.onclick=async()=>{try{const u=await api('/api/undo',{job:D.job,token:r.token});toast(`已恢复 ${u.restored} 项`);D.stage='exact';D.selInit=true;render()}catch(e){toast(e.message)}};
+  $('#d3').onclick=()=>{D.stage='form';render()};
+}
+/* 相似照片：逐组确认 */
+function dPager(){
+  const P=D.P||(D.P={i:0,hist:[],moved:0,auto:true,keep:{}});
+  const cl=D.res.clusters;
+  if(P.i>=cl.length)return pagerDone();
+  const c=cl[P.i],cross=D.res.scope==='cross';
+  c.a.forEach(m=>P.keep[m.gid]=P.auto?!m.rec:true);
+  const tile=(m,ref)=>`<div class="tile ${ref?'ref':P.keep[m.gid]?'keep':'drop'}" data-g="${m.gid}" ${ref?'data-ref="1"':''}><div class="ph"><img src="${media(D.job,m.gid,'thumb',520)}" alt="">${m.live||m.video?`<span class="tag">${esc(m.label)}</span>`:''}</div>
+    <div class="cap"><span class="st">${ref?'参照（不动）':P.keep[m.gid]?'✓ 保留':'✕ 不要'}</span>${esc(ref?m.folder+' / '+m.rel:m.rel)}<br>${m.dur?fmtDur(m.dur)+' · '+esc(m.res)+' · ':(m.pix/1e6).toFixed(1)+' MP · '}${fmtSize(m.size)}${!ref&&cross?`<br>${m.rec?'建议：移走（参照里已有同样或更高清的）':'建议：保留（这里的更清晰）'}`:''}${!ref&&!cross&&m.rec===false?'<br>★ 推荐保留（分辨率最高）':''}</div></div>`;
+  main.innerHTML=`<div class="pager"><div class="page"><h1>${D.mode==='video'?(cross?'和参照文件夹相似的视频':'相似视频'):(cross?'和参照文件夹相似':'相似照片')}</h1>
+    <p class="lead">第 ${P.i+1} / ${cl.length} 组 · 已移走 ${P.moved} 张　${cross?'蓝框是参照文件夹里的照片（不会被改动）。':''}点照片切换「保留 / 不要」，双击放大；视频把鼠标移上去会预览播放。</p>
+    <div class="grid" id="grid">${c.ref.map(m=>tile(m,true)).join('')}${c.a.map(m=>tile(m,false)).join('')}</div></div>
+    <div class="dock" style="margin:0;position:sticky"><label class="chk"><input type="checkbox" id="pauto" ${P.auto?'checked':''}>自动预选推荐</label><span class="grow1"></span>
+      <button class="btn" id="pu">↶ 撤销上一组 (Z)</button><button class="btn" id="pk">这组全部保留</button><button class="btn primary lg" id="pok">确认本组 (Enter)</button></div></div>`;
+  const byg={};c.a.concat(c.ref).forEach(m=>byg[m.gid]=m);
+  $('#grid').onclick=e=>{
+    const t=e.target.closest('.tile');if(!t||t.dataset.ref)return;const g=+t.dataset.g;
+    P.keep[g]=!P.keep[g];t.className='tile '+(P.keep[g]?'keep':'drop');$('.st',t).textContent=P.keep[g]?'✓ 保留':'✕ 不要';
+  };
+  $('#grid').onmouseover=e=>{
+    const t=e.target.closest('.tile');if(!t||t.dataset.hv)return;const m=byg[+t.dataset.g];if(!m||!m.video)return;
+    t.dataset.hv='1';const v=document.createElement('video');v.muted=true;v.loop=true;v.playsInline=true;
+    v.style.cssText='position:absolute;inset:0;width:100%;height:100%;object-fit:contain;background:#000';
+    v.src=media(D.job,m.gid,'video');$('.ph',t).appendChild(v);v.play().catch(()=>{});
+  };
+  $('#grid').onmouseout=e=>{
+    const t=e.target.closest('.tile');if(!t||!t.dataset.hv||t.contains(e.relatedTarget))return;
+    delete t.dataset.hv;const v=$('video',t);if(v){v.pause();v.remove()}
+  };
+  $('#grid').ondblclick=e=>{const t=e.target.closest('.tile');if(t)lightbox(D.job,+t.dataset.g)};
+  $('#pauto').onchange=e=>{P.auto=e.target.checked;dPager()};
+  $('#pk').onclick=()=>{c.a.forEach(m=>P.keep[m.gid]=true);pConfirm()};
+  $('#pu').onclick=pUndo;$('#pok').onclick=pConfirm;
+  main.scrollTop=0;
+}
+async function pConfirm(){
+  const P=D.P,c=D.res.clusters[P.i];
+  const ids=c.a.filter(m=>!P.keep[m.gid]).map(m=>m.gid);
+  if(!c.ref.length&&ids.length===c.a.length){toast('这一组至少要保留一张');return}
+  let token=null,n=0;
+  if(ids.length){
+    try{const r=await api('/api/apply',{job:D.job,ids,mode:'move'});token=r.token;n=r.done;if(r.skipped||r.failed)toast(`有 ${r.skipped+r.failed} 项没有处理（安全检查或文件被占用）`)}
+    catch(e){toast(e.message);return}
+  }
+  P.hist.push({i:P.i,token,n});P.moved+=n;P.i++;dPager();
+}
+async function pUndo(){
+  const P=D.P;if(!P||!P.hist.length)return;const h=P.hist.pop();
+  try{if(h.token)await api('/api/undo',{job:D.job,token:h.token})}catch(e){toast(e.message);P.hist.push(h);return}
+  P.moved-=h.n;P.i=h.i;dPager();
+}
+function pagerDone(){
+  main.innerHTML=`<div class="hero">${mas('jh-logo.svg','hero-img')}<h1>整理完毕</h1><p class="lead">共移走 ${D.P.moved} 张照片到「不要」文件夹，请先核查保留文件及备份，再决定是否手动清理。</p>
+    <div class="row"><button class="btn primary lg" id="d1">打开「不要」文件夹</button><button class="btn lg" id="d2">↶ 撤销上一组</button><button class="btn lg" id="d3">返回</button></div></div>`;
+  $('#d1').onclick=()=>api('/api/reveal',{job:D.job}).catch(e=>toast(e.message));
+  $('#d2').onclick=async()=>{await pUndo()};
+  $('#d3').onclick=()=>{D.stage='form';render()};
+}
+
+/* ---------- 键盘 ---------- */
+document.addEventListener('keydown',e=>{
+  if(e.target.tagName==='INPUT'&&e.target.type==='text')return;
+  const lb=$('.lb');if(lb){if(e.key==='Escape')lb.remove();return}
+  if(modalOpen())return;
+  if(view==='cull'&&C.job&&$('#cimg')){
+    if(e.key==='ArrowLeft'){e.preventDefault();decide('reject')}
+    else if(e.key==='ArrowRight'){e.preventDefault();decide('keep')}
+    else if(e.key==='z'||e.key==='Z'||e.key==='Backspace'){undoCull()}
+    else if(e.key===' '){e.preventDefault();const v=$('#cvid');v.paused?v.play().catch(()=>{}):v.pause()}
+    else if(e.key==='m'||e.key==='M'){C.sound=!C.sound;$('#cvid').muted=!C.sound;toast(C.sound?'声音已开':'已静音')}
+    else if(e.key==='o'||e.key==='O'){const it=C.items[C.i];if(it)api('/api/open',{job:C.job,gid:it.gid}).catch(x=>toast(x.message))}
+  }else if(view==='dedupe'&&D.stage==='pager'&&$('#grid')){
+    if(e.key==='Enter'){e.preventDefault();pConfirm()}
+    else if(e.key==='z'||e.key==='Z'){pUndo()}
+  }
+});
+
+/* ---------- 启动 ---------- */
+api('/api/caps').then(c=>{
+  const miss=[];if(!c.heic)miss.push('HEIC（iPhone 照片）');if(!c.raw)miss.push('RAW');if(!c.video)miss.push('视频预览');
+  if(miss.length)$('#caps').innerHTML='⚠︎ 未安装 '+miss.join('、')+' 支持，相关文件将无法预览';
+}).catch(()=>{});
+render();
+
+</script>
+</body>
+</html>

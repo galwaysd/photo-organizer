@@ -1,0 +1,11 @@
+.venv/
+__pycache__/
+.pytest_cache/
+*.pyc
+.DS_Store
+.env
+不要/
+.cull_state.json*
+.photo_tool_cache.json*
+*.pem
+*.key

@@ -1,0 +1,5 @@
+pillow
+numpy
+pillow-heif
+rawpy
+opencv-python-headless
